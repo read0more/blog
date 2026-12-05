@@ -155,6 +155,8 @@ enhance된 코드 헤더가 지워지고 TOC가 깨짐). 그리고 스크롤 스
 
 `scripts/verify-static-export.mjs`는 `postbuild`에서 원문·영어 페이지, 영어 홈, 두 검색 인덱스,
 legacy 링크, 초안 제외와 미번역 안내 페이지를 확인한다. 한국어 본문을 영어 글로 폴백하지 않는다.
+헤더 언어 전환 링크는 배포 빌드(`OMIT_DRAFTS=true`)에서는 없는지, 그 밖의 빌드에서는 있는지 확인한다.
+숨김 기준은 `src/lib/build-flags.mjs`의 `hideLanguageSwitch` 하나이고 `next.config.ts`와 이 검사가 같이 쓴다.
 
 검증은 3단계로 강제된다:
 

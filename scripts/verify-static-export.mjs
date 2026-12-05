@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { JSDOM } from "jsdom";
+import { hideLanguageSwitch } from "../src/lib/build-flags.mjs";
 import { listPostFiles, readPostSources } from "../src/lib/post-files.mjs";
 
 const postsDir = path.resolve(process.env.POSTS_DIR ?? "content/posts");
@@ -20,19 +21,27 @@ if (!english.length)
 function staticDocument(html) {
   return new JSDOM(html).window.document;
 }
+function hasLink(document, href) {
+  return Array.from(document.querySelectorAll("a")).some(
+    (link) => link.getAttribute("href") === href,
+  );
+}
 function assertLink(document, href) {
-  assert.ok(
-    Array.from(document.querySelectorAll("a")).some(
-      (link) => link.getAttribute("href") === href,
-    ),
-    `Missing static link: ${href}`,
+  assert.ok(hasLink(document, href), `Missing static link: ${href}`);
+}
+// 헤더 언어 전환만 만드는 링크. 숨기는 빌드에서는 없어야 하고 그 밖에서는 있어야 한다.
+function assertLanguageSwitchLink(document, href) {
+  assert.equal(
+    hasLink(document, href),
+    !hideLanguageSwitch,
+    `${hideLanguageSwitch ? "Unexpected" : "Missing"} language switch link: ${href}`,
   );
 }
 assert.equal(
   staticDocument(englishHome).querySelector("h1")?.textContent,
   "All posts",
 );
-assertLink(
+assertLanguageSwitchLink(
   staticDocument(fs.readFileSync("out/index.html", "utf8")),
   `${basePath}/en/`,
 );
@@ -80,7 +89,7 @@ for (const language of ["ko", "en"]) {
         document.querySelector("article h1")?.textContent,
         source.frontmatter.title,
       );
-      assertLink(
+      assertLanguageSwitchLink(
         document,
         `${basePath}/posts/${encodeURIComponent(source.slug)}/`,
       );
