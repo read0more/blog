@@ -17,8 +17,8 @@ interface SidebarNavProps {
 
 /**
  * 카테고리 목록: "전체 글"(홈) + 카테고리별 행(이름 + 글 수).
- * 현재 경로를 보고 active 행을 강조한다. 데스크톱 헤더 내비와 모바일 메뉴 공용이며,
- * 가로·세로 배치는 감싸는 요소(.headerNav / .mobileSidebarBody)의 CSS 가 정한다.
+ * 현재 경로를 보고 active 행을 강조한다. 데스크톱 카테고리 줄과 모바일 메뉴 공용이며,
+ * 가로·세로 배치는 감싸는 요소(.catBar / .mobileSidebarBody)의 CSS 가 정한다.
  *
  * 카테고리 slug 는 한글 그대로 허용(PRD §3)하므로 링크는 encodeURIComponent 로 만든다.
  */

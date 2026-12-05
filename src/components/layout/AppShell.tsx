@@ -72,7 +72,7 @@ export function AppShell({
 
   return (
     <div className={styles.shell}>
-      {/* ---- Header: 워드마크 / 카테고리 내비 / 검색 / 언어 전환 / 테마 전환, 아래 3px 괘선 ---- */}
+      {/* ---- Header: 워드마크 / 검색 / 언어 전환 / 테마 전환, 아래 3px 괘선 ---- */}
       <header className={styles.header} data-testid="app-header">
         <div className={styles.headerInner}>
           <button
@@ -92,18 +92,6 @@ export function AppShell({
           >
             read0more
           </Link>
-
-          {/* 데스크톱 카테고리 내비(예전 좌측 사이드바). 900px 이하에서는 햄버거 메뉴로 대신한다. */}
-          <div
-            className={`${styles.headerNav} ${styles.desktopOnly}`}
-            data-testid="sidebar-desktop"
-          >
-            <SidebarNav
-              categories={categories}
-              totalCount={totalCount}
-              language={language}
-            />
-          </div>
 
           {/* Desktop search (box + result panel) */}
           <div className={`${styles.headerSearchSlot} ${styles.desktopOnly}`}>
@@ -131,6 +119,18 @@ export function AppShell({
           </button>
         </div>
       </header>
+
+      {/* ---- 데스크톱 카테고리 줄: sticky 헤더 바로 아래. 900px 이하에서는 햄버거 메뉴로 대신한다. ---- */}
+      <div
+        className={`${styles.catBar} ${styles.desktopOnly}`}
+        data-testid="sidebar-desktop"
+      >
+        <SidebarNav
+          categories={categories}
+          totalCount={totalCount}
+          language={language}
+        />
+      </div>
 
       {/* ---- Content: --page-max 가운데 정렬 단일 컬럼. 글 상세의 2열 배치는 글 컴포넌트가 맡는다. ---- */}
       <div className={styles.contentWrap} data-testid="content-wrap">

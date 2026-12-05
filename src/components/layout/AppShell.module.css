@@ -64,7 +64,7 @@
 
 /* 검색은 오른쪽으로 민다. 폭이 모자라면 검색칸이 먼저 줄어든다. */
 .headerSearchSlot {
-  flex: 0 1 200px;
+  flex: 0 1 280px;
   min-width: 120px;
   margin-left: auto;
   /* 검색칸과 언어 전환은 한 묶음이라 간격을 좁힌다(32px - 12px). */
@@ -145,24 +145,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 헤더 안 가로 내비. 카테고리가 많아 넘치면 줄바꿈 대신 가로로 스크롤한다(헤더 높이 고정). */
-.headerNav {
-  min-width: 0;
+/* 데스크톱 카테고리 줄: sticky 헤더 바깥, 본문과 같은 폭. 고정하지 않아 스크롤하면 같이 올라가고,
+   카테고리가 많아 넘치면 줄바꿈한다. */
+.catBar {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
 }
-.headerNav .catNav {
+.catBar .catNav {
   display: flex;
-  gap: 28px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  border-bottom: var(--rule-thin) solid var(--rule);
 }
-.headerNav .catRow {
-  min-height: 48px;
+.catBar .catRow {
+  min-height: 44px;
 }
-.headerNav .catRow.active {
+.catBar .catRow.active {
   box-shadow: inset 0 -3px 0 var(--accent);
 }
-.headerNav .catRow:focus-visible {
+.catBar .catRow:focus-visible {
   outline-offset: -2px;
 }
 
@@ -302,7 +305,7 @@
 
 /* ============================================================
    900px 이하: 헤더는 햄버거 / 워드마크 / 언어 / 검색 아이콘 한 줄.
-   카테고리 내비와 데스크톱 검색은 숨기고 햄버거 메뉴·검색 오버레이를 쓴다.
+   카테고리 줄과 데스크톱 검색은 숨기고 햄버거 메뉴·검색 오버레이를 쓴다.
    ============================================================ */
 @media (max-width: 900px) {
   .headerInner {

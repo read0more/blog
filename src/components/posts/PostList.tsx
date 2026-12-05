@@ -60,15 +60,10 @@ function PostTitle({
 }
 
 /**
- * 최신 글과 그리드 카드. 태그도 링크라 카드 링크 안에 넣으면 <a> 가 중첩되므로
+ * 최신 글 카드. 태그도 링크라 카드 링크 안에 넣으면 <a> 가 중첩되므로
  * 카드 링크의 형제로 둔다.
  */
-function Card({
-  post,
-  language,
-  variant,
-  kicker,
-}: ItemProps & { variant: "lead" | "grid"; kicker?: string }) {
+function Card({ post, language, kicker }: ItemProps & { kicker: string }) {
   return (
     <li>
       <Link
@@ -78,19 +73,15 @@ function Card({
       >
         <div className={styles.kicker}>
           <Categories post={post} language={language} />
-          {kicker && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{kicker}</span>
-            </>
-          )}
+          <span aria-hidden="true">·</span>
+          <span>{kicker}</span>
         </div>
         <PostTitle
           post={post}
           language={language}
-          className={styles[`${variant}Title`]}
+          className={styles.leadTitle}
         />
-        <p className={styles[`${variant}Desc`]}>{post.description}</p>
+        <p className={styles.leadDesc}>{post.description}</p>
         <PostDate post={post} language={language} />
       </Link>
       <TagChips
@@ -103,9 +94,42 @@ function Card({
 }
 
 /**
+ * 2번째 글부터의 한 줄 목록 행. 행 전체가 링크 하나이고 글별 태그는 넣지 않는다.
+ * 데스크톱은 `날짜 | 제목 + 설명 | 카테고리` 3열, 900px 이하는 `날짜 · 카테고리` 줄 아래 제목·설명을 쌓는다.
+ */
+function Row({ post, language }: ItemProps) {
+  return (
+    <li>
+      <Link
+        href={sitePath(language, `/posts/${post.slug}`)}
+        className={styles.row}
+        data-testid={`post-card-${post.slug}`}
+      >
+        <PostDate post={post} language={language} />
+        <PostTitle
+          post={post}
+          language={language}
+          className={styles.rowTitle}
+        />
+        <p className={styles.rowDesc}>{post.description}</p>
+        <div className={styles.rowCategory}>
+          {/* 900px 이하에서 날짜와 카테고리 사이 구분점 */}
+          <span className={styles.rowSep} aria-hidden="true">
+            ·
+          </span>
+          <Categories post={post} language={language} />
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+/**
  * 홈/카테고리/태그 공용 글 목록.
- * 작은 머리줄(제목 + 부제) 아래에 최신 글 1개, 2~5번째 글의 `이어서 읽기` 순번 목록,
- * 6번째부터의 3단 그리드, 태그 줄을 차례로 놓고 있는 구역만 그린다.
+ * 작은 머리줄(제목 + 부제) 아래에 최신 글 1개, 2번째 글부터의 한 줄 목록, 태그 줄을
+ * 차례로 놓고 있는 구역만 그린다.
+ * 홈·카테고리의 머리줄은 데스크톱에서 카테고리 줄과 내용이 겹쳐 화면에서만 숨기고 h1 은 남긴다.
+ * 태그 페이지는 카테고리 줄에 현재 태그가 없으므로 머리줄을 그대로 보인다.
  */
 export function PostList({
   language = "ko",
@@ -116,15 +140,15 @@ export function PostList({
   activeTag,
 }: PostListProps) {
   const t = getUiTranslator(language);
-  // 태그 줄과 이어서 읽기 목록의 이름을 보이는 라벨에 연결한다.
+  // 태그 줄의 이름을 보이는 라벨에 연결한다.
   const id = useId();
   const [lead, ...others] = posts;
-  const next = others.slice(0, 4);
-  const rest = others.slice(4);
 
   return (
     <div data-testid="post-list">
-      <div className={styles.header}>
+      <div
+        className={`${styles.header} ${activeTag ? "" : styles.desktopHidden}`}
+      >
         <h1 className={styles.title} data-testid="list-title">
           {title}
         </h1>
@@ -136,58 +160,17 @@ export function PostList({
       {posts.length === 0 && <p data-testid="posts-empty">{t("emptyPosts")}</p>}
 
       {lead && (
-        <div className={styles.top}>
-          <ul className={styles.leadList}>
-            <Card
-              post={lead}
-              language={language}
-              variant="lead"
-              kicker={t("latestPost")}
-            />
-          </ul>
-          {next.length > 0 && (
-            <div className={styles.next}>
-              <p id={`${id}-next`} className={styles.label}>
-                {t("readNext")}
-              </p>
-              <ol className={styles.nextList} aria-labelledby={`${id}-next`}>
-                {next.map((p, i) => (
-                  <li key={p.slug} className={styles.nextItem}>
-                    <Link
-                      href={sitePath(language, `/posts/${p.slug}`)}
-                      className={styles.nextLink}
-                      data-testid={`post-card-${p.slug}`}
-                    >
-                      <span className={styles.nextNum} aria-hidden="true">
-                        {i + 2}
-                      </span>
-                      <div className={styles.nextBody}>
-                        <PostTitle
-                          post={p}
-                          language={language}
-                          className={styles.nextTitle}
-                        />
-                        <div className={styles.nextMeta}>
-                          <Categories post={p} language={language} />
-                          <span aria-hidden="true">·</span>
-                          <PostDate post={p} language={language} />
-                        </div>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
+        <ul className={styles.leadList}>
+          <Card post={lead} language={language} kicker={t("latestPost")} />
+        </ul>
       )}
 
-      {rest.length > 0 && (
-        <ul className={styles.grid}>
-          {rest.map((p) => (
-            <Card key={p.slug} post={p} language={language} variant="grid" />
+      {others.length > 0 && (
+        <ol className={styles.list}>
+          {others.map((p) => (
+            <Row key={p.slug} post={p} language={language} />
           ))}
-        </ul>
+        </ol>
       )}
 
       {tags.length > 0 && (
