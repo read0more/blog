@@ -98,12 +98,14 @@ export function AppShell({
             <DesktopSearch search={search} tags={tags} language={language} />
           </div>
 
-          <LanguageSwitch
-            language={language}
-            pathname={pathname}
-            originalSlugs={originalSlugs}
-            translatedSlugs={translatedSlugs}
-          />
+          {process.env.NEXT_PUBLIC_HIDE_LANGUAGE_SWITCH !== "true" && (
+            <LanguageSwitch
+              language={language}
+              pathname={pathname}
+              originalSlugs={originalSlugs}
+              translatedSlugs={translatedSlugs}
+            />
+          )}
 
           <ThemeToggle language={language} />
 

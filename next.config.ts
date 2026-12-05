@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
   // 자산/인덱스 fetch 경로 앞에 이 값을 prefix 해야 프로젝트 페이지에서 404 가 안 난다.
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    // 배포 빌드(OMIT_DRAFTS=true)에서는 헤더 언어 전환 버튼을 숨긴다. 로컬·E2E에서는 보인다.
+    NEXT_PUBLIC_HIDE_LANGUAGE_SWITCH: String(
+      process.env.OMIT_DRAFTS === "true",
+    ),
   },
   images: {
     unoptimized: true,
