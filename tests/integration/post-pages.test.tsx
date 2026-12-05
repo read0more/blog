@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { AppShell } from "@/components/layout/AppShell";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { PostList } from "@/components/posts/PostList";
+import listStyles from "@/components/posts/PostList.module.css";
 
 const route = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({
@@ -31,6 +32,10 @@ test("홈은 최신순 글·개수·메타를 보여주고 카드와 태그의 �
     "전체 글",
   );
   expect(screen.getByText("7개의 글 · 최신순")).toBeInTheDocument();
+  // 홈 머리줄은 데스크톱에서 카테고리 줄과 겹쳐 화면에서만 숨기고 h1 은 보조 기술에 남긴다.
+  expect(screen.getByTestId("list-title").parentElement).toHaveClass(
+    listStyles.desktopHidden,
+  );
   const cards = screen.getAllByRole("listitem");
   expect(
     cards.map((card) => within(card).getByRole("heading").textContent),
@@ -63,17 +68,24 @@ test("홈은 최신순 글·개수·메타를 보여주고 카드와 태그의 �
   ]);
 });
 
-test("목록은 최신 글 1개, 이어서 읽기 4개, 나머지 그리드로 나누고 글마다 카드 링크를 하나씩 둔다", async () => {
+test("목록은 최신 글 1개를 크게 두고 2번째 글부터 한 목록에 최신순으로 잇는다", async () => {
   const { default: Home } = await import("@/app/(ko)/page");
   const { getAllPostMeta } = await import("@/lib/posts");
   const posts = await getAllPostMeta();
   render(await Home());
-  const [lead, next, grid] = screen.getAllByRole("list");
+  const lists = screen.getAllByRole("list");
+  expect(lists).toHaveLength(2);
+  const [lead, rest] = lists;
   expect(within(lead).getAllByRole("listitem")).toHaveLength(1);
   expect(lead).toHaveTextContent("최신 글");
-  expect(next).toBe(screen.getByRole("list", { name: "이어서 읽기" }));
-  expect(within(next).getAllByRole("listitem")).toHaveLength(4);
-  expect(within(grid).getAllByRole("listitem")).toHaveLength(posts.length - 5);
+  // 나머지 글은 순서 있는 목록 하나에 들어가고, 행에는 글별 태그 없이 글 링크만 있다.
+  expect(rest.tagName).toBe("OL");
+  expect(
+    within(rest)
+      .getAllByRole("heading")
+      .map((el) => el.textContent),
+  ).toEqual(posts.slice(1).map((post) => post.title));
+  expect(within(rest).getAllByRole("link")).toHaveLength(posts.length - 1);
   expect(
     screen
       .getAllByTestId(/^post-card-/)
@@ -125,13 +137,16 @@ test("헤더 카테고리 내비는 현재 분류를 표시하고, 모바일 메
       {null}
     </AppShell>,
   );
-  const headerNav = within(screen.getByRole("banner")).getByRole("navigation", {
-    name: "카테고리",
-  });
+  // 데스크톱 카테고리 줄은 sticky 헤더 바깥에 둔다.
+  const headerNav = within(screen.getByTestId("sidebar-desktop")).getByRole(
+    "navigation",
+    { name: "카테고리" },
+  );
+  expect(screen.getByRole("banner")).not.toContainElement(headerNav);
   expect(
     within(headerNav).getByRole("link", { name: /^React\s*2$/ }),
   ).toHaveAttribute("aria-current", "page");
-  // 닫힌 모바일 메뉴의 같은 내비는 aria-hidden 으로 빠져 헤더 내비 하나만 남는다.
+  // 닫힌 모바일 메뉴의 같은 내비는 aria-hidden 으로 빠져 카테고리 줄 하나만 남는다.
   expect(screen.getAllByRole("navigation")).toEqual([headerNav]);
 
   const drawer = screen.getByTestId("sidebar-mobile");
@@ -162,8 +177,8 @@ test("새 한글 카테고리는 파일에서 수집되고 인코딩된 경로�
   );
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("QA메모");
   expect(screen.getByText("1개의 글")).toBeInTheDocument();
-  // 글이 하나뿐이면 최신 글만 그리고 이어서 읽기 구역은 만들지 않는다.
-  expect(screen.queryByText("이어서 읽기")).not.toBeInTheDocument();
+  // 글이 하나뿐이면 최신 글만 그리고 나머지 글 목록은 만들지 않는다.
+  expect(screen.getAllByRole("list")).toHaveLength(1);
   expect(screen.getByRole("link", { name: /^QA메모\s*1$/ })).toHaveAttribute(
     "aria-current",
     "page",
@@ -183,6 +198,10 @@ test("태그 페이지는 매칭한 글만 보여주고 현재 태그를 표시�
   );
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "#렌더링",
+  );
+  // 태그는 카테고리 줄에 없으므로 머리줄을 데스크톱에서도 보인다.
+  expect(screen.getByTestId("list-title").parentElement).not.toHaveClass(
+    listStyles.desktopHidden,
   );
   expect(screen.getByText("2개의 글")).toBeInTheDocument();
   expect(
@@ -204,7 +223,7 @@ test("태그 페이지는 매칭한 글만 보여주고 현재 태그를 표시�
   expect(tagRow.getAllByRole("link", { current: "page" })).toHaveLength(1);
 });
 
-test("영어 목록은 최신 글·이어서 읽기·태그 라벨을 영어로 보여준다", async () => {
+test("영어 목록은 최신 글·태그 라벨을 영어로 보여준다", async () => {
   // 공통 픽스처의 영어 번역은 하나뿐이라 구역 라벨만 보려고 원문 글 목록을 영어 화면에 넣는다.
   const { getAllPostMeta, tagsOf } = await import("@/lib/posts");
   const posts = await getAllPostMeta();
@@ -218,7 +237,6 @@ test("영어 목록은 최신 글·이어서 읽기·태그 라벨을 영어로 
     />,
   );
   expect(screen.getAllByRole("list")[0]).toHaveTextContent("Latest post");
-  expect(screen.getByRole("list", { name: "Read next" })).toBeInTheDocument();
   expect(
     within(screen.getByRole("group", { name: "Tags" })).getByRole("link", {
       name: "#Rendering",

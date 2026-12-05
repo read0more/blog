@@ -1,12 +1,10 @@
 /* ============================================================
    PostList: 홈/카테고리/태그 글 목록(지면형)
-   작은 머리줄 / 최신 글 + 이어서 읽기 / 3단 그리드 / 태그 줄.
-   수치는 리디자인 시안(B-Home)을 옮긴다.
+   작은 머리줄 / 최신 글 / 2번째 글부터 한 줄 목록 / 태그 줄.
    ============================================================ */
 
 .leadList,
-.nextList,
-.grid {
+.list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -33,9 +31,9 @@
   color: var(--ink-3);
 }
 
-/* ---- 카드 공통(최신 글 · 그리드) ---- */
+/* ---- 링크 공통(최신 글 · 목록 행) ---- */
 .cardLink,
-.nextLink {
+.row {
   color: inherit;
   text-decoration: none;
 }
@@ -43,11 +41,11 @@
   display: block;
 }
 .cardLink:hover,
-.nextLink:hover {
+.row:hover {
   text-decoration: none;
 }
-.cardLink:hover :is(.leadTitle, .gridTitle),
-.nextLink:hover .nextTitle {
+.cardLink:hover .leadTitle,
+.row:hover .rowTitle {
   color: var(--accent-text);
 }
 
@@ -62,8 +60,7 @@
 }
 
 .leadTitle,
-.gridTitle,
-.nextTitle {
+.rowTitle {
   color: var(--ink);
   font-weight: 700;
   word-break: keep-all;
@@ -79,108 +76,82 @@
 }
 
 /* TagChips 기본 크기(14px)보다 작게. 같은 특이도 충돌을 피하려고 목록 클래스로 한정한다. */
-.leadList .cardTags,
-.grid .cardTags {
+.leadList .cardTags {
   margin-top: 4px;
   font-size: 13px;
 }
 
-/* ---- 최신 글 + 이어서 읽기 ---- */
-.top {
-  display: flex;
-  gap: 48px;
-  padding: 36px 0 52px;
-}
+/* ---- 최신 글 ---- */
 .leadList {
-  flex: 1.6 1 0;
-  min-width: 0;
+  padding: 36px 0 44px;
 }
 .leadTitle {
+  max-width: 820px;
   margin: 14px 0 18px;
   font-size: 46px;
   letter-spacing: -0.035em;
   line-height: 1.26;
 }
 .leadDesc {
+  max-width: 720px;
   margin: 0 0 18px;
   font-size: 18px;
   line-height: 1.75;
   color: var(--ink-2);
 }
 
-.next {
-  flex: 1 1 0;
-  min-width: 0;
-  border-left: var(--rule-thin) solid var(--rule);
-  padding-left: 32px;
+/* ---- 2번째 글부터: 한 줄 목록 `날짜 | 제목 + 설명 | 카테고리` ---- */
+.list {
+  border-top: var(--rule-thick) solid var(--rule);
+  margin-bottom: 52px;
 }
-.next .label {
-  padding-bottom: 6px;
+.list > li {
+  border-bottom: var(--rule-thin) solid var(--rule-soft);
 }
-.nextItem {
-  border-top: var(--rule-thin) solid var(--rule-soft);
+.row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 110px;
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 18px 0;
 }
-.nextLink {
-  display: flex;
-  gap: 16px;
-  padding: 14px 0;
+.row .date {
+  grid-column: 1;
+  grid-row: 1;
 }
-.nextNum {
-  flex: 0 0 34px;
-  font-family: var(--font-mono);
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--accent);
-}
-.nextBody {
-  min-width: 0;
-}
-.nextTitle {
+.rowTitle {
+  grid-column: 2;
+  grid-row: 1;
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
   letter-spacing: -0.02em;
   line-height: 1.45;
 }
-.nextMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.4em;
-  margin-top: 4px;
-  font-size: 12px;
+.rowDesc {
+  grid-column: 2;
+  grid-row: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--ink-3);
 }
-.nextMeta .date {
-  font-size: 12px;
+.rowCategory {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.5em;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
 }
-
-/* ---- 6번째 글부터: 3단 그리드 ---- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px 40px;
-  border-top: var(--rule-thick) solid var(--rule);
-  padding-top: 28px;
-  margin-bottom: 52px;
-}
-.grid .kicker {
-  font-size: 12px;
-}
-.gridTitle {
-  margin: 10px 0;
-  font-size: 23px;
-  letter-spacing: -0.025em;
-  line-height: 1.4;
-}
-.gridDesc {
-  margin: 0 0 12px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ink-2);
-}
-.grid .date {
-  font-size: 12px;
+.rowSep {
+  display: none;
 }
 
 /* ---- 태그 줄: 목록 맨 아래 ---- */
@@ -198,18 +169,26 @@
   min-width: 0;
 }
 
+/* 홈·카테고리 머리줄: 데스크톱에서는 카테고리 줄과 내용이 겹쳐 화면에서만 숨기고 보조 기술에는 남긴다. */
+@media (min-width: 901px) {
+  .desktopHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 900px) {
   .header {
     padding-top: 20px;
   }
-  .top {
-    flex-direction: column;
-    gap: 36px;
-    padding: 24px 0 44px;
-  }
-  .leadList,
-  .next {
-    flex: none;
+  .leadList {
+    padding-top: 24px;
   }
   .leadTitle {
     font-size: 30px;
@@ -218,21 +197,29 @@
   .leadDesc {
     font-size: 16px;
   }
-  .next {
-    border-left: 0;
-    padding-left: 0;
-    border-top: var(--rule-thin) solid var(--rule);
-    padding-top: 14px;
+  /* 행: `날짜 · 카테고리` 한 줄, 제목, 설명 최대 2줄 */
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    padding: 16px 0;
   }
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 44px 32px;
-    margin-bottom: 44px;
+  .rowCategory {
+    grid-column: 2;
+    justify-content: flex-start;
   }
-}
-
-@media (max-width: 600px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
+  .rowSep {
+    display: inline;
+    margin-left: 0.5em;
+  }
+  .rowTitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 4px;
+    font-size: 18px;
+  }
+  .rowDesc {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    -webkit-line-clamp: 2;
   }
 }
