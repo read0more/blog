@@ -9,7 +9,7 @@ description: 이 저장소(read0more 블로그)의 GitHub issue를 정해진 제
 
 - `gh issue list --state all --limit 15`로 같은 주제의 이슈가 있는지 본다. 열린 이슈가 있으면 새로 만들지 않고 그 이슈에 댓글을 단다(5번).
 - 이어지는 작업이면 앞선 이슈·PR을 본문에서 `#번호`로 참조한다(예: `#32 / #33의 개별 포스트 번역 지원을 확장하여`).
-- 저장소 제약(정적 export, draft 규칙, basePath)은 `CLAUDE.md`에 있다. 범위를 쓰기 전에 관련 부분을 읽는다.
+- 저장소 제약(정적 export, draft 규칙, basePath)은 공통 지침 `AGENTS.md`에 있다. 범위를 쓰기 전에 관련 부분을 읽는다.
 
 ## 2. 제목
 
