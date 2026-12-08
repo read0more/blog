@@ -46,7 +46,7 @@ test("누르면 테마를 바꾸고 저장하며 라벨이 다음 동작을 말�
   const user = userEvent.setup();
   render(<ThemeToggle language="ko" />);
 
-  const toggle = screen.getByTestId("theme-toggle");
+  const toggle = screen.getByRole("button");
   expect(root).toHaveAttribute("data-theme", "light");
   expect(toggle).toHaveAccessibleName("다크 모드로 전환");
 
@@ -67,9 +67,7 @@ test("저장값이 있으면 그 테마로 시작하고 시스템 설정이 바�
   render(<ThemeToggle language="ko" />);
 
   expect(root).toHaveAttribute("data-theme", "dark");
-  expect(screen.getByTestId("theme-toggle")).toHaveAccessibleName(
-    "라이트 모드로 전환",
-  );
+  expect(screen.getByRole("button")).toHaveAccessibleName("라이트 모드로 전환");
 
   await system.change(true);
   await system.change(false);
@@ -79,7 +77,7 @@ test("저장값이 있으면 그 테마로 시작하고 시스템 설정이 바�
 test("저장값이 없으면 시스템 설정을 따르고 바뀌면 바로 따라간다", async () => {
   const system = stubSystemTheme(true);
   render(<ThemeToggle language="ko" />);
-  const toggle = screen.getByTestId("theme-toggle");
+  const toggle = screen.getByRole("button");
 
   expect(root).toHaveAttribute("data-theme", "dark");
   expect(toggle).toHaveAccessibleName("라이트 모드로 전환");
@@ -111,11 +109,9 @@ test("localStorage 를 못 쓰면 시스템 설정으로 시작하고 전환도 
   render(<ThemeToggle language="ko" />);
   expect(root).toHaveAttribute("data-theme", "dark");
 
-  await user.click(screen.getByTestId("theme-toggle"));
+  await user.click(screen.getByRole("button"));
   expect(root).toHaveAttribute("data-theme", "light");
-  expect(screen.getByTestId("theme-toggle")).toHaveAccessibleName(
-    "다크 모드로 전환",
-  );
+  expect(screen.getByRole("button")).toHaveAccessibleName("다크 모드로 전환");
 });
 
 test("서버 HTML 은 테마를 몰라도 hydration 경고 없이 저장된 다크 테마에 라벨을 맞춘다", async () => {
@@ -135,9 +131,7 @@ test("서버 HTML 은 테마를 몰라도 hydration 경고 없이 저장된 다�
     hydrate: true,
     onRecoverableError: (error) => recoverableErrors.push(error),
   });
-  expect(screen.getByTestId("theme-toggle")).toHaveAccessibleName(
-    "라이트 모드로 전환",
-  );
+  expect(screen.getByRole("button")).toHaveAccessibleName("라이트 모드로 전환");
   expect(root).toHaveAttribute("data-theme", "dark");
   expect(recoverableErrors).toEqual([]);
   expect(consoleError).not.toHaveBeenCalled();
