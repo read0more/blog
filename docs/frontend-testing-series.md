@@ -10,6 +10,7 @@
   - 예시는 회원가입 폼 하나로 통일했다. `useSignupForm` 상태를 보는 테스트와 화면을 보는 테스트를 비교하고, 같은 폼의 검증 일곱 가지를 Node·jsdom·실제 브라우저·실제 서버와 브라우저·이미지 비교·실기기로 나눈 표를 둔다. 표의 순서는 시리즈 편 순서를 따른다.
   - 목차의 3~7편 이름은 가제(`통합 테스트` 등)다. 각 편 제목을 정하면 1편과 2편 목차도 고친다.
 - 2편 `content/posts/테스트/frontend-testing-2-unit-tests.md`. 2026-12-05에 초안을 쓰고 사용자 검토를 거쳐 같은 날 공개했다(`draft` 해제). 제목은 `프론트엔드 테스트 2편: 유닛 테스트로 무엇을 지키고, 그 테스트는 어떻게 검사할까`이고 1편 목차의 2편 이름도 같이 고쳤고, 공개하면서 링크를 걸었다. 초안 단계에서는 사용자 지시로 `npm run build` 확인을 하지 않았다. 자세한 내용은 아래 2편 항목의 초안 메모에 있다.
+- 3편 `content/posts/테스트/frontend-testing-3-integration-tests.md`. 2026-12-08에 초안을 쓰고 사용자 검토를 거쳐 2026-12-10에 공개했다(`draft` 해제). 제목은 `프론트엔드 테스트 3편: 통합 테스트에서 요소는 무엇으로 찾고, 서버 응답은 어디서 고정할까`이고, 공개하면서 1편과 2편 목차의 3편을 제목과 링크로 바꿨다. 초안 단계에서는 사용자 지시로 `npm run build` 확인을 하지 않았다. 자세한 내용은 아래 3편 항목의 초안 메모에 있다.
 - 용어 주의: Kent C. Dodds의 글은 "리팩터링하면 깨지는 것"을 false negative, "앱이 깨져도 통과하는 것"을 false positive로 부른다. 루프팩 노트는 반대(코드가 맞는데 실패하면 false positive)다. 1편은 용어를 쓰지 않고 상황으로 풀었다. 2편에서 루프팩 노트 기준(테스트 실패를 positive로 본다)으로 통일하기로 했다(2026-11-28 사용자 결정). 리팩터링에 깨지는 것은 false positive, 버그에 통과하는 것은 false negative이고, 1편 회원가입 폼의 훅 상태 테스트가 둘 다 보여 준다는 점을 연결한다. Kent의 글은 반대로 정의한다는 한 줄을 붙인다. Khorikov 『Unit Testing Principles, Practices, and Patterns』가 같은 기준이라는 내용은 원문을 확인한 뒤에만 쓴다.
 - 루프팩 8·9주 초안(`week8-frontend-testing-strategy`, `week9-auth-analytics-e2e`)은 공개하지 않는 과정 회고라 이 시리즈와 겹쳐도 신경 쓰지 않는다. 시리즈에서 링크하지 않는다.
 
@@ -44,8 +45,8 @@
 | 편  | 주제                             | 핵심                                                                   | 상태 |
 | --- | -------------------------------- | ---------------------------------------------------------------------- | ---- |
 | 1   | 프론트엔드에서 무엇을 테스트할까 | 관점만. 사용자 행위와 구현 세부사항, 환경별 보증 범위, 커버리지의 한계 | 공개 |
-| 2   | 유닛 테스트                      | 순수 로직, 경계값, false positive/negative, 뮤테이션                   | 초안 |
-| 3   | 통합 테스트                      | RTL 쿼리, MSW 네트워크 경계, 패턴, 안티패턴, jsdom의 한계              | 계획 |
+| 2   | 유닛 테스트                      | 순수 로직, 경계값, false positive/negative, 뮤테이션                   | 공개 |
+| 3   | 통합 테스트                      | RTL 쿼리, MSW 네트워크 경계, 패턴, 안티패턴, jsdom의 한계              | 공개 |
 | 4   | E2E                              | 무엇을 올릴지, 블로그 사례, 실행 환경, 격리, 증거, 에이전트            | 계획 |
 | 5   | 시각적 회귀                      | 코드 diff에 안 보이는 회귀, 스크린샷 비결정성, 마스킹, 기준선          | 계획 |
 | 6   | 웹뷰 실기기                      | 결정적으로 판정할 부분과 비결정적인 부분의 구분                        | 계획 |
@@ -99,8 +100,20 @@
 - MSW: fetch를 직접 모킹하면 HTTP 클라이언트를 바꿀 때 mock도 바꿔야 한다. 네트워크에서 가로채면 상관없다. `server.use`로 에러 시나리오.
 - 패턴: 로딩→성공, 상호작용→결과 변경, 에러→재시도, 폼 검증.
 - 안티패턴: `waitFor` 남발, 고정 시간 대기, 테스트 사이 상태 오염(스토어·QueryClient·localStorage 초기화), 의도가 안 보이는 단언.
-- 브라우저 없이도 되는 것: SSR 후 hydration 통합(블로그 404, `tests/integration/not-found.test.tsx`), 정적 산출물 DOM 검사(`scripts/verify-static-export.mjs`).
+- 브라우저 없이도 되는 것: SSR 후 hydration 통합(블로그 404, `tests/integration/not-found.test.tsx`), 정적 산출물 DOM 검사(`scripts/verify-static-export.mjs`). 초안에 절로 넣었다가 사용자 검토에서 뺐다(3편 주제인 요소 찾기·응답 고정과 떨어져 있다). E2E를 통합으로 내린 사례라 4편에서 쓸 수 있다.
 - 마무리: jsdom이 확인하지 못하는 것(레이아웃, 쿠키 속성, 서버 리다이렉트, 초기 HTML, 실제 포커스·브라우저 차이)과 MSW가 흉내만 내는 것(`Set-Cookie`의 `HttpOnly`·`SameSite`). 4편으로 넘긴다.
+
+초안 메모(2026-12-08):
+
+- 절 순서: 함수가 맞아도 화면은 틀릴 수 있다, 요소는 무엇으로 찾을까(testid로 찾으면 놓치는 것, getBy·queryBy·findBy), 서버 응답은 네트워크에서 고정한다, 테스트를 믿지 못하게 만드는 것들(네 가지), 통합 테스트로는 확인할 수 없는 것, 정리.
+- 새 예시는 1·2편의 회원가입 폼을 이었다. 제출 처리(`validatePassword` → 안내 문구, `fetch("/api/signup")` → 409면 "이미 가입된 이메일입니다.")와 테스트 셋(비밀번호 안내 문구, 409 문구, `{ once: true }`로 500 뒤 재시도)이다. 예시 코드는 임시 테스트(`tests/integration/tmp-part3*.test.tsx`)로 돌려 확인하고 지웠다. 경계값은 통합 테스트에서 다시 넣지 않는다고 적었다.
+- 임시 테스트로 확인하고 본문에 쓴 것: `type="password"` 인풋은 `getByRole("textbox")`로 못 찾는다(실패 메시지의 역할 목록에 이메일 textbox와 가입하기 button만 나온다). `vi.spyOn(globalThis, "fetch")`로 쓴 테스트는 폼을 `XMLHttpRequest`로 바꾸면 가짜 `fetch`가 0번 불리고 문구를 못 찾는다. 같은 MSW 테스트는 XHR 폼에서도 통과한다. jsdom에서 `getBoundingClientRect()`는 전부 0이다. MSW 응답의 `Set-Cookie`는 Vitest jsdom 환경에서 `document.cookie`에 들어가지 않고 다음 요청의 `Cookie` 헤더에도 실리지 않는다(`HttpOnly`가 없는 쿠키도 같다). jsdom 27.4.0에 `window.matchMedia`가 없다. 2026-12-10 재확인: 쿠키 결과는 `fetch`일 때만 그렇다. `XMLHttpRequest`로 받으면 jsdom이 쿠키를 저장하고 다음 요청에 싣는다(MSW 3.0.8 소스는 Node에서 `document.cookie`로 넘기는 처리를 건너뛴다). 본문을 `fetch`와 `XMLHttpRequest`로 나눠 고쳤다. 로컬 `node_modules`는 jsdom 27.4.0·MSW 3.0.3이고 잠금 파일은 31.0.1·3.0.8이라, 잠금 파일 버전을 따로 설치해 레이아웃·쿠키·`matchMedia` 결과가 같은 것을 확인했다.
+- 블로그 사례: (1) `tests/integration/theme.test.tsx`의 여섯 테스트 가운데 다섯은 `getByTestId("theme-toggle")`, 하나("영어 화면은 영어 라벨을 쓴다")는 `getByRole("button", …)`로 찾는다. `ThemeToggle`의 `<button>`을 `<div>`로 바꿔 돌렸더니 다섯은 통과하고 역할로 찾은 하나만 실패했다. 확인 뒤 원복했다. 이후 사용자 결정으로 이슈 없이 PR #86에서 여섯 곳을 `getByRole("button")`으로 고쳤고, 같은 변형에서 여섯 테스트가 모두 실패하는 것을 확인했다. E2E(`tests/e2e/theme.spec.ts`)는 아직 testid를 쓴다. 본문에는 AI에게 맡긴 테스트였다는 것과, 찾는 기준을 정해 주지 않으면 이런 테스트가 통과한 채로 남는다는 주의만 남겼다. 다시 지시해 고친 경위와 PR 링크는 사용자 검토에서 뺐다. (2) testid가 맞는 자리로 `sidebar-scrim`(`aria-hidden`인 빈 div). (3) `tests/integration/search.test.tsx`에서 `findByRole`·`queryByRole`과 MSW 핸들러. (4) `waitFor`가 맞는 자리로 `comments.test.tsx`의 `postMessage` 호출 대기. (5) `tests/setup.ts`의 `afterEach(cleanup)`과 `matchMedia` 채워 넣기. (6) `not-found.test.tsx`의 SSR 뒤 hydration(E2E였던 것을 통합으로 내린 기록은 `docs/testing-strategy.md` 12번).
+- 수치: 통합 테스트가 빠르다는 근거로 커밋 `7a0dd71`의 CI 실행 시간을 썼다. "Unit and integration tests" 단계 6초(84개), "Run E2E" 단계 21초(7개), 그 앞의 Playwright 설치 26초.
+- MSW는 3 기준이다. 설치된 3.0.3의 타입과 공식 문서에서 `onUnhandledFrame`(기본 `"warn"`), `server.use()`, `resetHandlers()`, `{ once: true }`를 확인했다. 블로그가 `onUnhandledRequest`를 `onUnhandledFrame`으로 바꾼 것은 커밋 `e7cf13f`에서 확인했다.
+- 출처 확인: Testing Library 문서(쿼리 우선순위와 그룹, `getByTestId` 설명, 쿼리 종류 표, `findBy`는 `getBy`와 `waitFor`의 조합, 기본 1000ms), RTL setup 문서(전역 `afterEach`가 있을 때만 자동 cleanup), jsdom README(레이아웃 미구현). Kent C. Dodds의 Common mistakes 글은 `findBy`로 되는 것을 `waitFor`로 기다리는 항목만 링크했고, 가져온 본문이 요약이라 제목 원문은 인용하지 않았다.
+- 계획에서 뺀 것: "프론트엔드에서 투입 대비 효과가 큰 이유"는 CI 시간 한 문장으로만 썼다. MSW가 `HttpOnly`·`SameSite`를 흉내만 낸다는 내용은 문서에서 확인하지 못해 쓰지 않고, 직접 확인한 `document.cookie` 결과로 바꿨다. 요청 본문을 확인하는 단언은 1편 메모(사용자에게 먼저 묻는다)에 따라 넣지 않았다. jest-dom `toBeVisible`이 겹침을 모른다는 내용은 확인하지 않아 뺐다.
+- 2편 테스트 사용자 절로 가는 링크의 앵커는 빌드 산출물에서 `#테스트-사용자-테스트-때문에-코드를-바꿔도-될까`로 확인했다. 2편의 그 절 제목을 바꾸면 3편 링크도 고친다.
 
 ### 4편: E2E
 
@@ -108,6 +121,7 @@
 - 개수보다 지키는 범위: 세션 기준으로 센 지키는 트래픽 비율. 로그가 없으면 대신 쓸 근거(장애 이력, 문의가 몰리는 화면, 깨지면 바로 연락이 오는 기능).
 - 1편이 예고한 내용을 여기서 받는다: 1편의 두 사용자가 하는 일 가운데 무엇부터 지킬지를 실제 사용 기준(얼마나 자주 일어나는지, 깨지면 손해가 얼마나 큰지)으로 고른다. RUM으로 실제 세션에서 흐름을 뽑는 도구 이야기를 넣을지는 미정이다. 넣으려면 도구의 공식 문서로 기능을 먼저 확인한다.
 - 블로그 사례(1편에서 옮김): E2E 50개를 5개로, 유닛·통합 33개를 49개로. 남긴 5개의 이유와 지우면서 포기한 범위(`docs/testing-strategy.md`). 세션 통계가 없어서 트래픽 비율은 주장하지 않았다는 점도 밝힌다.
+- 3편에서 뺀 사례: 404 페이지의 언어 전환을 E2E에서 SSR 뒤 hydration 통합 테스트(`tests/integration/not-found.test.tsx`)로 내린 것. "통합으로 안 되는 이유가 없으면 올리지 않는다"의 예로 쓸 수 있다.
 - 실행 환경: dev 서버가 아니라 빌드 산출물(한글 URL의 dev 모드 500 우회), 실제 글이 아니라 고정 픽스처(`tests/fixtures/posts`, `POSTS_DIR`).
 - 격리: 계정, 데이터, 스토리지, 브라우저 상태. 로그인 재사용(storageState)과 그걸 쓰면 안 되는 테스트. 블로그에는 인증이 없으므로 인증 예시는 짧은 코드 조각으로 새로 쓴다.
 - 증거: trace, HAR, 영상, 실패 시 스크린샷. 일부러 한 번 실패시켜 trace를 열어 보기. 강제 클릭 같은 폴백을 넣었다면 무엇을 포기했는지 기록한다.
@@ -152,6 +166,5 @@
 
 ## 다음 할 일
 
-1. 사용자가 요청하면 3편 초안을 쓴다. 요청 없이 다음 편을 미리 쓰지 않는다. 검토에서 띄어쓰기와 문법은 바로 고치고, 표현이 어색한 곳은 고치지 않고 먼저 알린다.
-2. 3편을 공개하면 1편과 2편 목차의 3편을 링크로 바꾸고 `(준비 중)`을 뗀다.
-3. 사용자가 정할 것: Stryker를 블로그에 실제로 붙여 볼지.
+1. 사용자가 정할 것: Stryker를 블로그에 실제로 붙여 볼지.
+2. 사용자가 요청하면 4편 초안을 쓴다. 요청 없이 다음 편을 미리 쓰지 않는다.
