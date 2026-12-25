@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getAllPostMeta, getAllTags, getCategories } from "@/lib/posts";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { GlobalNotFoundView } from "@/components/GlobalNotFoundView";
 import { getUiTranslator } from "@/lib/i18n";
 import { siteViewport } from "@/lib/site";
@@ -36,6 +37,7 @@ export default async function GlobalNotFound() {
           ko={{ posts: koPosts, categories: koCategories, tags: koTags }}
           en={{ posts: enPosts, categories: enCategories, tags: enTags }}
         />
+        <GoogleAnalytics />
       </body>
     </html>
   );

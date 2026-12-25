@@ -3,6 +3,7 @@ import type { PostLanguage } from "@/lib/types";
 import { getAllPostMeta, getAllTags, getCategories } from "@/lib/posts";
 import { fontVariables } from "@/app/fonts";
 import { ThemeHead } from "@/app/theme-head";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { AppShell } from "./AppShell";
 
 export async function SiteLayout({
@@ -34,6 +35,7 @@ export async function SiteLayout({
         >
           {children}
         </AppShell>
+        <GoogleAnalytics />
       </body>
     </html>
   );
