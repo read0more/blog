@@ -6,6 +6,13 @@ import type { Post, PostLanguage } from "./types";
 
 // ponytail: 배포 주소 상수. 커스텀 도메인으로 옮기면 여기만 바꾼다.
 const SITE_ORIGIN = "https://read0more.github.io";
+const SITE_BASE = `${SITE_ORIGIN}${process.env.BASE_PATH ?? ""}`;
+
+/** 사이트맵과 검색·공유 메타데이터에서 같은 정식 주소를 쓴다. */
+export function siteUrl(language: PostLanguage, slug?: string): string {
+  const path = slug ? `/posts/${encodeURIComponent(slug)}/` : "/";
+  return SITE_BASE + sitePath(language, path);
+}
 
 export const SITE_NAME = "read0more's Blog";
 export const SITE_DESCRIPTION: Record<PostLanguage, string> = {
@@ -25,7 +32,7 @@ export function ogImagePath(language: PostLanguage, name: string): string {
  */
 export function siteMetadata(language: PostLanguage): Metadata {
   return {
-    metadataBase: new URL(`${SITE_ORIGIN}${process.env.BASE_PATH ?? ""}/`),
+    metadataBase: new URL(`${SITE_BASE}/`),
     description: SITE_DESCRIPTION[language],
     openGraph: {
       type: "website",
@@ -52,15 +59,22 @@ export const siteViewport: Viewport = {
 
 /** 글 상세 메타데이터. 자식의 openGraph는 레이아웃 것을 통째로 덮으므로 전부 채운다. */
 export function postMetadata(post: Post): Metadata {
+  const url = siteUrl(post.language, post.slug);
   return {
     title: `${post.title} · read0more`,
     description: post.description,
+    alternates: {
+      canonical: url,
+      languages: post.hasEnglish
+        ? { ko: siteUrl("ko", post.slug), en: siteUrl("en", post.slug) }
+        : undefined,
+    },
     openGraph: {
       type: "article",
       siteName: SITE_NAME,
       title: post.title,
       description: post.description,
-      url: sitePath(post.language, `/posts/${post.slug}/`),
+      url,
       publishedTime: post.date,
       tags: post.tags.map((tag) => tagLabel(tag, post.language)),
       images: [

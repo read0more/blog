@@ -14,7 +14,7 @@ import {
 } from "@/lib/posts";
 import { categoryLabel, tagLabel } from "@/lib/taxonomy.mjs";
 import { getUiTranslator } from "@/lib/i18n";
-import { postMetadata } from "@/lib/site";
+import { postMetadata, siteUrl } from "@/lib/site";
 
 type PageProps = { params: Promise<{ segments?: string[] }> };
 
@@ -56,7 +56,10 @@ export async function generateMetadata({
     return {
       title: `${tagLabel(decodeURIComponent(segments[1]), "en")} · read0more`,
     };
-  return { title: "All posts · read0more — English" };
+  return {
+    title: "All posts · read0more — English",
+    alternates: { canonical: siteUrl("en") },
+  };
 }
 
 export default async function EnglishPage({ params }: PageProps) {

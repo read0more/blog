@@ -37,13 +37,39 @@ function assertLanguageSwitchLink(document, href) {
     `${hideLanguageSwitch ? "Unexpected" : "Missing"} language switch link: ${href}`,
   );
 }
-assert.equal(
-  staticDocument(englishHome).querySelector("h1")?.textContent,
-  "All posts",
+const enHome = staticDocument(englishHome);
+assert.equal(enHome.querySelector("h1")?.textContent, "All posts");
+const home = staticDocument(fs.readFileSync("out/index.html", "utf8"));
+assertLanguageSwitchLink(home, `${basePath}/en/`);
+assert.ok(
+  home.querySelector('head meta[name="google-site-verification"]')?.content,
 );
-assertLanguageSwitchLink(
-  staticDocument(fs.readFileSync("out/index.html", "utf8")),
-  `${basePath}/en/`,
+
+// 사이트맵의 주소가 실제 배포 경로와 일치하고 초안·안내 페이지가 섞이지 않는지 확인한다.
+const origin = new URL(home.querySelector('meta[property="og:image"]').content)
+  .origin;
+const siteBase = origin + basePath;
+const expectedUrls = [];
+function checkCanonical(document, url) {
+  assert.equal(document.querySelector('head link[rel="canonical"]')?.href, url);
+  assert.doesNotMatch(
+    document.querySelector('meta[name="robots"]')?.content ?? "",
+    /noindex/i,
+  );
+  expectedUrls.push(url);
+}
+checkCanonical(home, `${siteBase}/`);
+checkCanonical(enHome, `${siteBase}/en/`);
+const sitemap = new JSDOM(fs.readFileSync("out/sitemap.xml", "utf8"), {
+  contentType: "application/xml",
+}).window.document;
+assert.equal(
+  sitemap.documentElement.namespaceURI,
+  "http://www.sitemaps.org/schemas/sitemap/0.9",
+);
+const urls = Array.from(
+  sitemap.querySelectorAll("urlset > url > loc"),
+  (loc) => loc.textContent,
 );
 
 for (const language of ["ko", "en"]) {
@@ -66,6 +92,12 @@ for (const language of ["ko", "en"]) {
     );
     assert.ok(html.includes(`lang="${language}"`));
     const document = staticDocument(html);
+    const postPath = `posts/${encodeURIComponent(source.slug)}/`;
+    checkCanonical(document, `${siteBase}/${prefix}${postPath}`);
+    assert.equal(
+      document.querySelector('link[hreflang="en"]')?.href,
+      source.hasEnglish ? `${siteBase}/en/${postPath}` : undefined,
+    );
     // 공유 미리보기: og:image는 절대 주소이고, 가리키는 PNG가 실제로 export돼 있어야 한다.
     const ogImage = document
       .querySelector('meta[property="og:image"]')
@@ -117,6 +149,8 @@ for (const language of ["ko", "en"]) {
   }
 }
 
+assert.deepEqual(urls.sort(), expectedUrls.sort());
+
 for (const file of listPostFiles(postsDir)) {
   if (!english.some((source) => source.slug === file.slug)) {
     const englishPath = `out/en/posts/${file.slug}/index.html`;
@@ -140,5 +174,5 @@ assert.ok(fs.existsSync("out/404.html"));
 assert.ok(fs.existsSync("out/og/ko/index.png"));
 assert.ok(fs.existsSync("out/og/en/index.png"));
 console.log(
-  `[static-export] verified ${sources.length} pages, ${english.length} English posts, both indexes and legacy links.`,
+  `[static-export] verified ${sources.length} pages, ${english.length} English posts, ${urls.length} sitemap URLs, both indexes and legacy links.`,
 );
