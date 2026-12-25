@@ -1,6 +1,12 @@
 import { getAllPostMeta, tagsOf } from "@/lib/posts";
 import { PostList } from "@/components/posts/PostList";
 import { getUiTranslator } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
+
+export const metadata = {
+  alternates: { canonical: siteUrl("ko") },
+  verification: { google: "hEgZnZejNbYLe3K-X8IOdLjZ11Zk6O4FygW8nJ1iBDE" },
+};
 
 /** 홈 — 전체 글 최신순 목록. */
 export default async function Home() {

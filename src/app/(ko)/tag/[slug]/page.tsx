@@ -12,11 +12,14 @@ export async function generateStaticParams() {
   return tags.map((name) => ({ slug: name }));
 }
 
-export default async function TagPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps) {
+  const { slug } = await params;
+  return { title: `#${decodeURIComponent(slug)} · read0more` };
+}
+
+export default async function TagPage({ params }: PageProps) {
   const { slug } = await params;
   const name = decodeURIComponent(slug);
 

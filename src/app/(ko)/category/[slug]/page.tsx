@@ -12,11 +12,14 @@ export async function generateStaticParams() {
   return categories.map((c) => ({ slug: c.name }));
 }
 
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps) {
+  const { slug } = await params;
+  return { title: `${decodeURIComponent(slug)} · read0more` };
+}
+
+export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
   // 라우트 세그먼트는 인코딩되어 들어오므로 디코딩해 카테고리명과 매칭.
   const name = decodeURIComponent(slug);
