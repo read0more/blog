@@ -85,7 +85,7 @@ English content...
 - 카테고리·태그 식별자와 원문 메타데이터는 유지하고 `messages/ko.json`, `messages/en.json`의 `taxonomy`에서 표시명을 관리합니다. 예: `생각들 → Thoughts`, `렌더링 → Rendering`. 등록하지 않은 이름은 원래 이름을 사용하므로 새 한글 분류의 번역을 공개할 때 표시명도 추가하세요.
 - 원문 완성 후 번역 초안을 작성하고 검토한 뒤 공개합니다. 원문 수정 시 번역 파일도 직접 갱신합니다. 빌드 시 자동 번역하지 않습니다.
 
-`npm run test:e2e`는 일반·번역 테스트를 `/blog` 고정 픽스처 빌드 하나로 실행합니다. `npm run test:translations`는 그중 번역 폴더만 확인하는 로컬 명령입니다. 두 명령은 같은 빌드 디렉토리를 사용하므로 동시에 실행하지 않습니다. 실제 콘텐츠는 배포 빌드의 정적 산출물 검사가 확인합니다.
+`npm run test:e2e`는 일반·번역 테스트를 루트 경로의 고정 픽스처 빌드 하나로 실행합니다. `npm run test:translations`는 그중 번역 폴더만 확인하는 로컬 명령입니다. 두 명령은 같은 빌드 디렉토리를 사용하므로 동시에 실행하지 않습니다. 실제 콘텐츠는 배포 빌드의 정적 산출물 검사가 확인합니다.
 
 ### GitHub Pages와 영어 사이트
 
@@ -106,7 +106,9 @@ English content...
 
 언어별 루트 레이아웃은 처음 내려오는 HTML부터 `lang="ko"` / `lang="en"`을 제공합니다. GitHub Pages의 공통 `404.html`은 브라우저 주소에 따라 안내 언어를 선택하며, JavaScript가 꺼져 있으면 영어 홈으로 돌아가는 안내 링크를 함께 제공합니다.
 
-`npm run build`의 `postbuild`에서 페이지·언어별 인덱스·기존 주소 링크·초안 제외 산출물을 자동 검사합니다. 배포와 같은 조건은 `OMIT_DRAFTS=true BASE_PATH=/blog npm run build`로 확인할 수 있습니다.
+[블로그](https://read0more.github.io/)는 사용자 Pages 사이트입니다. CI에서 `BASE_PATH`를 지정하지 않습니다. 루트 빌드는 `/blog/` 아래의 기존 페이지마다 새 주소로 즉시 이동하는 HTML을 만듭니다. 브라우저에서 JavaScript를 켜면 쿼리와 해시도 전달합니다. 새 사이트맵은 `/sitemap.xml`이며 `/robots.txt`에서 가리킵니다. 다른 프로젝트의 Pages 주소와 겹치는 글 이미지는 `public/media/` 아래에 둡니다.
+
+`npm run build`의 `postbuild`에서 페이지·언어별 인덱스·기존 주소 링크·초안 제외 산출물을 자동 검사합니다. 배포와 같은 조건은 `OMIT_DRAFTS=true BASE_PATH="" npm run build`로 확인할 수 있습니다.
 
 ### 테스트 계층
 

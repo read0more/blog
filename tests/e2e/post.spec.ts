@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test("목차로 이동한 뒤 직접 스크롤하면 끝까지 추적하고 맨 위로 돌아온다", async ({
   page,
 }) => {
-  await page.goto("/blog/posts/use-effect-deps/");
+  await page.goto("/posts/use-effect-deps/");
   const body = page.getByTestId("article-body");
   const toc = page.getByTestId("toc");
   const target = body.getByRole("heading", {
@@ -54,7 +54,7 @@ test("목차로 이동한 뒤 직접 스크롤하면 끝까지 추적하고 맨 
 test("목차는 본문 오른쪽에 있고, 창보다 길 때만 휠이 목차 안에 머문다", async ({
   page,
 }) => {
-  await page.goto("/blog/posts/use-effect-deps/");
+  await page.goto("/posts/use-effect-deps/");
   const body = page.getByTestId("article-body");
   const toc = page.getByTestId("toc");
   await expect(toc).toBeVisible();

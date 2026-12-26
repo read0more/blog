@@ -9,7 +9,7 @@
     "dev": "next dev",
     "prebuild": "npm run check:messages && node scripts/build-search-index.mjs",
     "build": "next build",
-    "postbuild": "node scripts/verify-static-export.mjs",
+    "postbuild": "node scripts/legacy-pages.mjs && node scripts/verify-static-export.mjs",
     "start": "node scripts/serve-out.mjs",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",

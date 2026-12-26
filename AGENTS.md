@@ -24,7 +24,7 @@ GitHub Actions로 GitHub Pages에 배포한다. 코드 주석은 한국어로 �
 ```bash
 npm run dev          # 개발 서버 (predev → 검색 인덱스 빌드 먼저 실행)
 npm run build        # 검색 인덱스 → 정적 export → postbuild 정적 산출물 검증
-npm run start        # 빌드된 out/ 을 BASE_PATH(기본 /blog) 하위 경로로 로컬 서빙
+npm run start        # 빌드된 out/ 을 BASE_PATH(기본 루트) 경로로 로컬 서빙
 npm run lint         # eslint
 npm run type-check   # tsc --noEmit (타입 체크만)
 npm run format       # prettier --write . (전체 포맷 적용)
@@ -35,7 +35,7 @@ npm run search-index # public/search-index.json 수동 재생성
 npm test                       # Vitest 단위 + 통합 테스트 (빌드·브라우저 없이 실행)
 npm run test:unit              # 검색·번역·날짜·검증 순수 로직
 npm run test:integration       # 콘텐츠/검색 파이프라인 + RTL/MSW UI 동작
-npm run test:e2e               # 일반·번역 7개, /blog 픽스처 빌드 1회 + :3100
+npm run test:e2e               # 일반·번역과 /blog 이전 검증, 루트 픽스처 빌드 1회 + :3100
 npm run test:e2e:ui            # Playwright UI 모드
 npm run test:translations      # 위 E2E 중 번역 폴더 2개만 실행 (로컬용)
 npx playwright test tests/e2e/navigation.spec.ts          # 단일 spec 파일
@@ -57,7 +57,7 @@ Vitest는 `tests/unit`의 순수 로직과 `tests/integration`의 Node 파이프
 기존 44개 각각의 계층 판정·삭제 이유와 미검증 범위는 `docs/testing-strategy.md`를 참고한다.
 
 E2E는 **`content/posts`가 아니라 고정 픽스처 `tests/fixtures/posts/`를 빌드 대상으로 삼는다** —
-`playwright.config.ts`가 `POSTS_DIR=tests/fixtures/posts`, `OMIT_DRAFTS=false`, `BASE_PATH=/blog`를
+`playwright.config.ts`가 `POSTS_DIR=tests/fixtures/posts`, `OMIT_DRAFTS=false`, `BASE_PATH=""`를
 주입한다. 실제 글을 수정해도 테스트 데이터는 바뀌지 않는다. 일반·번역 E2E는 이 빌드 하나를
 공유한다. giscus 설정은 비워 외부 댓글 서비스에 의존하지 않는다. `test:translations`는
 같은 설정에서 번역 폴더만 실행하는 로컬 명령이며 CI에서는 중복 실행하지 않는다.
@@ -186,7 +186,8 @@ enhance된 코드 헤더가 지워지고 TOC가 깨짐). 그리고 스크롤 스
   사이트 빌드 자체가 실패한다 — non-draft 글을 최소 하나는 유지할 것. 태그도 같다: 공개 글 전체에
   `tags`가 **하나도 없으면** `/tag/[slug]`의 `generateStaticParams`가 빈 배열이 되어
   `missing "generateStaticParams()"` 오류로 빌드가 실패한다.
-- 프로젝트 페이지 배포는 빌드 시 `BASE_PATH`(예: `/blog`) 주입이 필요하다. 클라이언트에는
+- 배포 주소는 `https://read0more.github.io/`다. 루트 빌드의 postbuild가 `out/blog/`에 기존 주소 이동 페이지를 만든다.
+- 별도 프로젝트 페이지 배포는 빌드 시 `BASE_PATH`(예: `/blog`) 주입이 필요하다. 클라이언트에는
   `NEXT_PUBLIC_BASE_PATH`로 노출되며 **모든 자산/인덱스 fetch 경로 앞에 prefix해야** 한다
   (`useSearch.ts` 참고). 안 하면 GitHub Pages에서 404가 난다. 폴더형 정적 라우팅을 위해
   `trailingSlash: true`.

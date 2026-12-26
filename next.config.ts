@@ -5,10 +5,8 @@ import { hideLanguageSwitch } from "./src/lib/build-flags.mjs";
  * GitHub Pages 프로젝트 페이지 배포를 위한 설정.
  *
  * - `output: 'export'` 로 정적 사이트(out/)를 생성한다.
- * - 프로젝트 페이지(username.github.io/<repo>)는 basePath/assetPrefix 가
- *   repo 이름으로 맞춰져야 한다. 저장소 이름이 아직 미정이므로 환경변수
- *   `BASE_PATH` 로 주입한다(예: CI 에서 `BASE_PATH=/my-blog`). dev/로컬은
- *   빈 문자열이라 basePath 없이 동작한다.
+ * - read0more.github.io 루트 배포가 기본이다. 하위 경로에서 미리 볼 때만
+ *   BASE_PATH를 지정한다.
  * - 정적 export 는 next/image 최적화 서버를 쓸 수 없으므로 unoptimized 필수.
  */
 const basePath = process.env.BASE_PATH ?? "";

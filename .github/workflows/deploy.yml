@@ -9,9 +9,6 @@
 # │    (기본 GITHUB_TOKEN으로는 자동 생성 불가. 미설정 시 배포 단계 403/404) │
 # │                                                                       │
 # │  Secrets    (Settings > Secrets and variables > Actions > Secrets)   │
-# │    BASE_PATH                        프로젝트 페이지용 basePath        │
-# │                                     (예: /blog). 루트 도메인이면 생략.│
-# │    NEXT_PUBLIC_GISCUS_REPO          giscus 댓글 저장소  (owner/repo) │
 # │    NEXT_PUBLIC_GISCUS_REPO_ID       giscus repo ID                   │
 # │    NEXT_PUBLIC_GISCUS_CATEGORY_ID   giscus 카테고리 ID               │
 # └───────────────────────────────────────────────────────────────────────┘
@@ -93,7 +90,7 @@ jobs:
       - name: Install Playwright (chromium)
         run: npx playwright install --with-deps chromium
 
-      # 일반·번역 테스트가 /blog 고정 픽스처 빌드와 서버를 공유한다.
+      # 일반·번역 테스트가 루트 고정 픽스처 빌드와 서버를 공유한다.
       - name: Run E2E
         run: npm run test:e2e
 
@@ -131,10 +128,8 @@ jobs:
           # 로컬 dev/build/E2E 에서는 미설정이라 그대로 노출된다.
           # 공개 글이 0개면 여기서 빌드 실패 → PR 단계에서 조기 발견.
           OMIT_DRAFTS: "true"
-          # 프로젝트 페이지 basePath — 루트 배포 시 빈 값. CI 빌드시 주입.
-          BASE_PATH: ${{ secrets.BASE_PATH }}
           # giscus 댓글 — 미설정 시 빌드는 통과하되 댓글 위젯 비활성화
-          NEXT_PUBLIC_GISCUS_REPO: ${{ secrets.NEXT_PUBLIC_GISCUS_REPO }}
+          NEXT_PUBLIC_GISCUS_REPO: ${{ github.repository }}
           NEXT_PUBLIC_GISCUS_REPO_ID: ${{ secrets.NEXT_PUBLIC_GISCUS_REPO_ID }}
           NEXT_PUBLIC_GISCUS_CATEGORY_ID: ${{ secrets.NEXT_PUBLIC_GISCUS_CATEGORY_ID }}
 
