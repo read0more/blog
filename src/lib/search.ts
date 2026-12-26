@@ -35,14 +35,19 @@ export function makeSnippet(plain: string, query: string): SnippetPart[] {
   ];
 }
 
+/** "#"으로 시작하면 글이 아니라 태그 검색이다. */
+export function isTagQuery(query: string): boolean {
+  return query.trim().startsWith("#");
+}
+
 /**
  * 클라이언트 검색 — text(제목+설명+본문)에 query 가 포함된 글을 찾는다.
  * 인덱스 순서(최신순)를 유지한다. 디자인의 includes 기반 필터와 동일.
  */
 export function searchDocs(docs: SearchDoc[], query: string): SearchResult[] {
   const q = query.trim();
-  // "#"으로 시작하면 글이 아니라 태그 검색이다(matchTags).
-  if (!q || q.startsWith("#")) return [];
+  // 태그 검색은 matchTags 가 맡는다.
+  if (!q || isTagQuery(q)) return [];
   const ql = q.toLowerCase();
   return docs
     .filter((d) => d.text.toLowerCase().includes(ql))
@@ -63,9 +68,8 @@ export function matchTags(
   query: string,
   language: PostLanguage = "ko",
 ): string[] | null {
-  const q = query.trim();
-  if (!q.startsWith("#")) return null;
-  const ql = q.slice(1).toLowerCase();
+  if (!isTagQuery(query)) return null;
+  const ql = query.trim().slice(1).toLowerCase();
   return tags.filter((tag) =>
     tagLabel(tag, language).toLowerCase().includes(ql),
   );

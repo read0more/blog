@@ -118,6 +118,12 @@ github-light·github-dark 이중 테마) → stringify`. **TOC는 `rehype-slug` 
 - 클라이언트(`src/components/search/useSearch.ts` + `src/lib/search.ts`)는 첫 검색 시
   해당 언어의 인덱스를 lazy fetch하고, 120ms 디바운스 후 부분 문자열 매칭 + 스니펫 하이라이트를 한다.
 
+**방문 분석(GA4)**은 `NEXT_PUBLIC_GA_ID`가 있는 빌드에서만 동작하며, 값은 GitHub Actions 배포 빌드에만 넣는다.
+`GoogleAnalytics`(`src/components/analytics/`)를 `SiteLayout`과 `global-not-found.tsx` 두 곳에 넣고, 이벤트 이름과
+매개변수는 `src/lib/analytics.ts`에만 적는다. 페이지뷰·스크롤·외부 링크 클릭은 GA4의 향상된 측정이 수집하므로
+코드로 보내지 않는다. 직접 보내는 이벤트는 블로그 안 검색(`search`) 하나이고 `useSearchTracking.ts`가 입력이 1초
+멈췄을 때 보낸다. 태그 검색과 인덱스를 못 받은 검색은 결과 0건으로 잘못 집계되므로 보내지 않는다.
+
 **공유 썸네일(오픈그래프)**도 빌드 타임에 만든다. `src/app/og/[language]/[file]/route.tsx`가 `next/og`의
 `ImageResponse`로 공개 글마다 `/og/<언어>/<slug>.png`(1200×630)와 언어별 기본 카드 `index.png`를 정적 파일로
 굳힌다. 한글 글꼴은 `src/fonts/Pretendard-Bold.otf`를 읽으며 빌드 중 네트워크를 쓰지 않는다. 메타데이터는
@@ -199,6 +205,7 @@ enhance된 코드 헤더가 지워지고 TOC가 깨짐). 그리고 스크롤 스
 `scripts/verify-static-export.mjs`는 `postbuild`에서 원문·영어 페이지, 영어 홈, 두 검색 인덱스,
 legacy 링크, 초안 제외와 미번역 안내 페이지를 확인한다. 한국어 본문을 영어 글로 폴백하지 않는다.
 헤더 언어 전환 링크는 배포 빌드(`OMIT_DRAFTS=true`)에서는 없는지, 그 밖의 빌드에서는 있는지 확인한다.
+GA4 스크립트는 `NEXT_PUBLIC_GA_ID`를 넣은 빌드에만 있는지 확인하므로, 이 값을 `.env.local`에 두면 로컬 빌드가 실패한다.
 숨김 기준은 `src/lib/build-flags.mjs`의 `hideLanguageSwitch` 하나이고 `next.config.ts`와 이 검사가 같이 쓴다.
 
 검증은 3단계로 강제된다:

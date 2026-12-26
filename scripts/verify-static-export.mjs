@@ -171,6 +171,18 @@ for (const file of listPostFiles(postsDir)) {
   }
 }
 assert.ok(fs.existsSync("out/404.html"));
+// GA4 스크립트는 측정 ID를 넣은 빌드에만 있어야 한다. 404는 루트 레이아웃이 따로라 함께 확인한다.
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+for (const page of ["index.html", "en/index.html", "404.html"]) {
+  const gtag = staticDocument(
+    fs.readFileSync(`out/${page}`, "utf8"),
+  ).querySelector('link[rel="preload"][href*="googletagmanager.com/gtag/js"]');
+  assert.equal(
+    gtag?.href,
+    gaId ? `https://www.googletagmanager.com/gtag/js?id=${gaId}` : undefined,
+    `GA4 script: ${page}`,
+  );
+}
 assert.ok(fs.existsSync("out/og/ko/index.png"));
 assert.ok(fs.existsSync("out/og/en/index.png"));
 console.log(

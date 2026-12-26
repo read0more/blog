@@ -58,6 +58,7 @@ export default defineConfig({
       NEXT_PUBLIC_GISCUS_REPO: "",
       NEXT_PUBLIC_GISCUS_REPO_ID: "",
       NEXT_PUBLIC_GISCUS_CATEGORY_ID: "",
+      NEXT_PUBLIC_GA_ID: "",
     },
   },
 });
