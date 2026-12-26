@@ -176,3 +176,38 @@ assert.ok(fs.existsSync("out/og/en/index.png"));
 console.log(
   `[static-export] verified ${sources.length} pages, ${english.length} English posts, ${urls.length} sitemap URLs, both indexes and legacy links.`,
 );
+
+const site = JSON.parse(
+  home.querySelector('script[type="application/ld+json"]').textContent,
+);
+assert.equal(site["@type"], "WebSite");
+assert.equal(
+  site.name,
+  home.querySelector('meta[property="og:site_name"]').content,
+);
+assert.equal(site.url, siteBase + "/");
+assert.ok(
+  fs
+    .readFileSync("out/robots.txt", "utf8")
+    .includes("Sitemap: " + siteBase + "/sitemap.xml"),
+);
+if (!basePath) {
+  assert.ok(!fs.existsSync("out/first-message-experiment"));
+  assert.ok(fs.existsSync("out/favicon.ico"));
+  assert.ok(fs.existsSync("out/icon.png"));
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const legacy = staticDocument(
+      fs.readFileSync(
+        path.join("out/blog", decodeURIComponent(pathname), "index.html"),
+        "utf8",
+      ),
+    );
+    assert.equal(legacy.querySelector('link[rel="canonical"]').href, url);
+    assertLink(legacy, pathname);
+    assert.equal(
+      legacy.querySelector('meta[http-equiv="refresh"]').content,
+      "0;url=" + pathname,
+    );
+  }
+}

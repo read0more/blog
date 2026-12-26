@@ -1,7 +1,7 @@
 import { getAllPostMeta, tagsOf } from "@/lib/posts";
 import { PostList } from "@/components/posts/PostList";
 import { getUiTranslator } from "@/lib/i18n";
-import { siteUrl } from "@/lib/site";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 
 export const metadata = {
   alternates: { canonical: siteUrl("ko") },
@@ -14,11 +14,25 @@ export default async function Home() {
   const translate = getUiTranslator("ko");
 
   return (
-    <PostList
-      title={translate("allPosts")}
-      subtitle={`${translate("postCount", { count: posts.length })} · ${translate("newest")}`}
-      posts={posts}
-      tags={tagsOf(posts)}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            alternateName: "read0more",
+            url: siteUrl("ko"),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+      <PostList
+        title={translate("allPosts")}
+        subtitle={`${translate("postCount", { count: posts.length })} · ${translate("newest")}`}
+        posts={posts}
+        tags={tagsOf(posts)}
+      />
+    </>
   );
 }

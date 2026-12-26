@@ -41,7 +41,7 @@ test("시스템 다크면 처음부터 어둡고, 고른 테마는 새로고침�
   const body = page.locator("body");
   const toggle = page.getByTestId("theme-toggle");
 
-  await page.goto("/blog/posts/use-effect-deps/");
+  await page.goto("/posts/use-effect-deps/");
   await themeBeforeBody(page).toBe("dark");
   await expect(body).toHaveCSS("background-color", DARK);
 
@@ -58,7 +58,7 @@ test("시스템 다크면 처음부터 어둡고, 고른 테마는 새로고침�
 
   // 언어 루트 사이 이동은 새 문서를 연다.
   await page.getByTestId("site-language-switch").click();
-  await expect(page).toHaveURL("/blog/en/posts/use-effect-deps/");
+  await expect(page).toHaveURL("/en/posts/use-effect-deps/");
   await expect(html).toHaveAttribute("lang", "en");
   await themeBeforeBody(page).toBe("light");
   await expect(body).toHaveCSS("background-color", LIGHT);

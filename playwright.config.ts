@@ -4,7 +4,7 @@ const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 
 /**
- * 일반·번역 E2E가 /blog 고정 픽스처 빌드 하나를 공유한다.
+ * 일반·번역 E2E가 루트 고정 픽스처 빌드 하나를 공유한다.
  * 실제 콘텐츠·초안 제외는 CI의 별도 배포 빌드 + postbuild가 검증한다.
  * 내용·개수·상태 분기는 Vitest에 두고 실제 브라우저 경계만 여기 남긴다.
  */
@@ -45,15 +45,15 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run build && node scripts/serve-out.mjs",
-    url: `${BASE_URL}/blog/`,
+    url: `${BASE_URL}/`,
     // 같은 포트의 다른 콘텐츠·basePath 빌드를 잘못 재사용하지 않는다.
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
       POSTS_DIR: "tests/fixtures/posts",
       OMIT_DRAFTS: "false",
-      BASE_PATH: "/blog",
-      NEXT_PUBLIC_BASE_PATH: "/blog",
+      BASE_PATH: "",
+      NEXT_PUBLIC_BASE_PATH: "",
       PORT: String(PORT),
       NEXT_PUBLIC_GISCUS_REPO: "",
       NEXT_PUBLIC_GISCUS_REPO_ID: "",

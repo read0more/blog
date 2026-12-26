@@ -9,9 +9,9 @@ test("모션 감소 설정은 공유 요소 전환의 애니메이션을 끈다"
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await observeTransitions(page);
-  await page.goto("/blog/posts/use-effect-deps/");
+  await page.goto("/posts/use-effect-deps/");
   await page.getByTestId("header-wordmark").click();
-  await expect(page).toHaveURL("/blog/");
+  await expect(page).toHaveURL("/");
   await expect(page.getByTestId("post-list")).toBeVisible();
   await resetTransitions(page);
   await page.getByTestId("post-card-use-effect-deps").click();

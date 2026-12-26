@@ -6,7 +6,7 @@ tags: ["WIL"]
 draft: true
 ---
 
-이번 주차의 작업 자체는 별도의 글로 자세히 정리했다 — [두 헤드리스 UI — 훅+prop getter Select와 Compound Dialog](/blog/posts/headless-select-compound-dialog/). Select는 훅+prop getter로, Dialog는 Compound로 라이브러리를 참고해 직접 구현했고, 그 과정에서 내린 설계 판단과 잡은 실수를 담았다. 여기서는 새로 배운 것·고민한 것·발제에서 드러난 놓친 것만 짧게 WIL 형식으로 남긴다.
+이번 주차의 작업 자체는 별도의 글로 자세히 정리했다 — [두 헤드리스 UI — 훅+prop getter Select와 Compound Dialog](/posts/headless-select-compound-dialog/). Select는 훅+prop getter로, Dialog는 Compound로 라이브러리를 참고해 직접 구현했고, 그 과정에서 내린 설계 판단과 잡은 실수를 담았다. 여기서는 새로 배운 것·고민한 것·발제에서 드러난 놓친 것만 짧게 WIL 형식으로 남긴다.
 
 ## 🧠 이번 주에 새로 배운 것
 
